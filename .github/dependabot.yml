@@ -1,3 +1,5 @@
+# Security fixes only: a limit of 0 turns off routine version updates. Security
+# updates are switched on in the repository settings and are not affected by it.
 version: 2
 
 # Both ecosystems here exist because both have already bitten this repo:
@@ -7,6 +9,7 @@ version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
+    open-pull-requests-limit: 0
     schedule:
       interval: monthly
     commit-message:
@@ -19,6 +22,7 @@ updates:
 
   - package-ecosystem: pip
     directory: /
+    open-pull-requests-limit: 0
     schedule:
       interval: monthly
     commit-message:
