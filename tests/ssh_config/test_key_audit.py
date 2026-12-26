@@ -37,6 +37,16 @@ def test_strength_ed25519_preferred():
     assert ka.classify_strength("ED25519", "256") == "strength: ok (ed25519 — preferred)"
 
 
+def test_strength_post_quantum_hybrid_is_ok():
+    # The type label as printed by `ssh-keygen -lf` (OpenSSH 10.5) for a hybrid key.
+    bits, _fp, ktype, _comment = ka.parse_keygen_line(
+        "256 SHA256:abc123 me@laptop (MLDSA44-ED25519)"
+    )
+    assert ka.classify_strength(ktype, bits) == (
+        "strength: ok (mldsa44-ed25519 — post-quantum hybrid; not every server accepts it yet)"
+    )
+
+
 def test_strength_rsa_strong():
     assert ka.classify_strength("RSA", "4096") == (
         "strength: acceptable (rsa 4096 — consider ed25519)"
