@@ -48,6 +48,8 @@ def classify_strength(ktype: str, bits: str) -> str:
     """The `strength: …` verdict line for a key of the given type/bit-size."""
     if ktype == "ED25519":
         return "strength: ok (ed25519 — preferred)"
+    if ktype == "MLDSA44-ED25519":
+        return "strength: ok (mldsa44-ed25519 — post-quantum hybrid; not every server accepts it yet)"
     if ktype == "RSA":
         try:
             ok = int(bits) >= 3072

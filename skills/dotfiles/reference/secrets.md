@@ -59,19 +59,30 @@ High-signal content shapes, matched **by name only** (the matched text is never 
 ## Encryption (age — simplest)
 
 ```bash
-# one-time: create a key and point chezmoi at it
-age-keygen -o ~/.config/chezmoi/key.txt        # keep this key OUT of the repo
+# one-time: create a post-quantum key and point chezmoi at it (chezmoi 2.75+)
+chezmoi age-keygen -o ~/.config/chezmoi/key.txt        # keep this key OUT of the repo
+grep -o 'age1[a-z0-9]*' ~/.config/chezmoi/key.txt      # public key only — must start with age1pq1
 ```
+Check the `age1pq1` prefix. A shorter `age1…` key is classical (X25519): anything committed with it
+can be copied today and decrypted later by a quantum computer. chezmoi 2.69–2.74 needs
+`chezmoi age-keygen --pq`; upgrade anything older. chezmoi's built-in age is enough, but if an `age`
+command is on `PATH` chezmoi uses that instead, so it must be 1.3 or later.
+
 Add to `~/.config/chezmoi/chezmoi.toml`:
 ```toml
 encryption = "age"
 [age]
   identity = "~/.config/chezmoi/key.txt"
-  recipient = "<age public key from keygen output>"
+  recipient = "<the age1pq1… public key>"
 ```
 Then `chezmoi add --encrypt <file>` stores it as `encrypted_<name>.age` in the source — safe to
 commit. `chezmoi apply` decrypts on this machine. The **private key never goes in the repo**;
 transfer it to new machines out of band.
+
+**Already using a classical key?** Post-quantum and classical recipients can't be mixed, so switch
+every recipient at once and re-encrypt every `encrypted_*` file. Keep the old key until each file
+decrypts with the new one. Old ciphertext stays in git history, so rotate the secrets themselves if
+the repo was ever exposed.
 
 ## Templating from a password manager
 
