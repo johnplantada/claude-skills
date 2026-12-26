@@ -29,8 +29,9 @@ On Linux, **drop `UseKeychain`** — ssh errors on the unknown option there.
 - `StrictHostKeyChecking no` (or `accept-new` applied globally) → remove; it defeats host-key
   verification. Re-pin hosts deliberately instead.
 - Explicit weak `Ciphers` / `MACs` / `KexAlgorithms` overrides (arcfour, `hmac-md5`,
-  `diffie-hellman-group1-sha1`) → remove the override and let modern OpenSSH defaults apply, or pin a
-  known-good modern set.
+  `diffie-hellman-group1-sha1`) → remove the override and let modern OpenSSH defaults apply. Avoid
+  pinning `KexAlgorithms`: a list without `mlkem768x25519-sha256` or `sntrup761x25519-sha512` turns
+  off post-quantum key exchange.
 - A legacy per-host RSA `IdentityFile` pointing at a weak key → rotate it (next step), then repoint.
 
 ## 3. Modernize key types
